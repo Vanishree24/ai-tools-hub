@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Vani’s AI Tools Hub</title>
+<style>
+  :root{
+    --bg:#0f1720; --card:#0b1220; --accent:#6ee7b7; --muted:#94a3b8; --glass: rgba(255,255,255,0.03);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter, system-ui, Arial;background:linear-gradient(180deg,#071224 0%, #071422 100%);color:#e6eef8;padding:28px;}
+  .wrap{max-width:1100px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  h1{font-size:20px;margin:0}
+  .sub{color:var(--muted);font-size:13px}
+  .controls{display:flex;gap:10px;align-items:center}
+  input[type="search"]{padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:var(--glass);color:inherit;min-width:220px}
+  select{padding:8px 10px;border-radius:8px;background:var(--glass);border:1px solid rgba(255,255,255,0.04);color:inherit}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:18px}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);display:flex;flex-direction:column;gap:8px;min-height:120px}
+  .card h3{margin:0;font-size:16px}
+  .badge{font-size:12px;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,0.03);display:inline-block;color:var(--muted)}
+  .desc{color:var(--muted);font-size:13px}
+  .actions{margin-top:auto;display:flex;gap:8px;align-items:center}
+  .go{padding:8px 10px;border-radius:8px;border:none;background:var(--accent);color:#012019;font-weight:600;cursor:pointer;text-decoration:none}
+  .meta{font-size:12px;color:var(--muted)}
+  footer{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
+  @media (max-width:520px){header{flex-direction:column;align-items:flex-start} .controls{width:100%;gap:8px}}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>AI Tools Hub</h1>
+        <div class="sub">One place to find free AI tools — images, text, video, utilities.</div>
+      </div>
+      <div class="controls">
+        <input id="search" type="search" placeholder="Search tools (eg: image, resume, background)"/>
+        <select id="filter">
+          <option value="all">All categories</option>
+          <option value="image">Image</option>
+          <option value="text">Text</option>
+          <option value="video">Video</option>
+          <option value="utils">Utilities</option>
+        </select>
+      </div>
+    </header>
+
+    <div id="grid" class="grid"></div>
+
+    <footer>© 2025 Vani Shree — AI Tools Hub</footer>
+  </div>
+
+<script>
+const tools = [
+  {name:"Canva", url:"https://www.canva.com", cat:"image", desc:"Graphic design editor & templates."},
+  {name:"Remove.bg", url:"https://www.remove.bg", cat:"image", desc:"Automatic background removal."},
+  {name:"Cleanup.pictures", url:"https://cleanup.pictures", cat:"image", desc:"Remove objects from photos quickly."},
+  {name:"Pixlr", url:"https://pixlr.com", cat:"image", desc:"Online photo editor (crop, retouch)."},
+  {name:"ImgLarger (Upscale)", url:"https://imglarger.com", cat:"image", desc:"Image upscaling using AI."},
+  {name:"Copy.ai", url:"https://www.copy.ai", cat:"text", desc:"AI content & copy generator."},
+  {name:"ChatGPT (OpenAI)", url:"https://chat.openai.com", cat:"text", desc:"Conversational AI for brainstorming & writing."},
+  {name:"QuillBot", url:"https://quillbot.com", cat:"text", desc:"Paraphrasing and grammar tools."},
+  {name:"Resume Worded", url:"https://resumeworded.com", cat:"utils", desc:"Resume scoring & suggestions."},
+  {name:"TinyWow", url:"https://tinywow.com", cat:"utils", desc:"Free file converters & quick utilities."},
+  {name:"Kapwing", url:"https://www.kapwing.com", cat:"video", desc:"Simple online video editor."},
+  {name:"VEED.IO", url:"https://www.veed.io", cat:"video", desc:"Video editing with subtitles & effects."},
+  {name:"Lumen5", url:"https://lumen5.com", cat:"video", desc:"Turn text into short videos."},
+  {name:"Designs.ai (Logomaker)", url:"https://designs.ai/tools/logo", cat:"image", desc:"Quick logo generation."},
+  {name:"Hemingway Editor", url:"http://www.hemingwayapp.com", cat:"text", desc:"Improve readability of text."},
+  {name:"Remove Background (PhotoRoom)", url:"https://www.photoroom.com/background-remover", cat:"image", desc:"Background removal & mockups."},
+  {name:"Magic Studio", url:"https://magicstudio.com", cat:"image", desc:"AI photo editing and enhancements."},
+  {name:"Tome.app", url:"https://tome.app", cat:"text", desc:"AI presentation and storytelling platform."},
+  {name:"Descript", url:"https://www.descript.com", cat:"video", desc:"AI video and audio editing platform."},
+];
+
+const grid = document.getElementById('grid');
+const search = document.getElementById('search');
+const filter = document.getElementById('filter');
+
+function render(list){
+  grid.innerHTML = '';
+  if(!list.length){
+    grid.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);padding:18px;border-radius:10px;background:rgba(255,255,255,0.01);">No tools match your search.</div>';
+    return;
+  }
+  list.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div style="display:flex;gap:10px;align-items:center;justify-content:space-between">
+        <h3>${t.name}</h3>
+        <span class="badge">${t.cat}</span>
+      </div>
+      <div class="desc">${t.desc}</div>
+      <div class="actions">
+        <a class="go" href="${t.url}" target="_blank" rel="noopener noreferrer">Open</a>
+        <div class="meta">Quick link</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function applyFilter(){
+  const q = search.value.trim().toLowerCase();
+  const cat = filter.value;
+  let filtered = tools.filter(t => {
+    const matchQ = (t.name + ' ' + t.desc).toLowerCase().includes(q);
+    const matchCat = (cat === 'all') ? true : (t.cat === cat);
+    return matchQ && matchCat;
+  });
+  render(filtered);
+}
+
+search.addEventListener('input', applyFilter);
+filter.addEventListener('change', applyFilter);
+
+// initial
+render(tools);
+
+// Bonus: allow keyboard "/" to focus search
+document.addEventListener('keydown', e => {
+  if(e.key === '/' && document.activeElement !== search){
+    e.preventDefault();
+    search.focus();
+  }
+});
+</script>
+</body>
+</html>
